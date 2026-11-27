@@ -1,12 +1,36 @@
-# Gubernaut Tiller
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
+    <img src=".github/assets/logo-light.svg" alt="" width="72" height="72">
+  </picture>
+</p>
 
-**Gubernaut Tiller stops your AI agent from getting stuck in an expensive loop.**
+<h1 align="center">Gubernaut Tiller</h1>
+
+<p align="center"><b>Gubernaut Tiller stops your AI agent from getting stuck in an expensive loop.</b></p>
+
+<p align="center">
+  <a href="https://pypi.org/project/gubernaut-sdk/"><img alt="PyPI" src="https://img.shields.io/pypi/v/gubernaut-sdk?label=gubernaut-sdk&color=14307A"></a>
+  <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555555"></a>
+</p>
+
+<p align="center">
+  <img src=".github/assets/stop-demo.gif" width="820" alt="A terminal runs the demo. With nothing watching, 25 tries of the same request are all billed. With Gubernaut, 3 are billed and the 4th is stopped; tries 4 to 25 never reach the model.">
+</p>
 
 It installs as the Python package `gubernaut-sdk`, and it is language-neutral: any program that
 speaks the OpenAI API can point at it, whatever it is written in. This repository is a full copy of the
 Gubernaut project's code, with this page written to explain Tiller in plain language. The
 original, main copy of this project lives at
 [github.com/thegubernaut/gubernaut](https://github.com/thegubernaut/gubernaut).
+
+**See it first.** No API key, no network, under a second:
+
+```bash
+git clone https://github.com/thegubernaut/tiller && cd tiller
+pip install gubernaut-sdk
+python examples/hard_stop_demo.py
+```
 
 ---
 
