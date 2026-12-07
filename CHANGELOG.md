@@ -6,6 +6,45 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Published versions are immutable. A defect in a released version is corrected by shipping
 the next one, never by rewriting a published artifact.
 
+## [1.0.3] - 2026-12-08
+
+**All five packages move to 1.0.3 together**, so every install option names the same version:
+`gubernaut-sdk` (PyPI), `@gubernaut/core` and `@gubernaut/plugin-gcc` (npm), `gubernaut-core` and
+the `gcc-core` shim (crates.io). 1.0.2 was prepared and never published, so 1.0.3 carries its
+changes too (below). The code changes are in `@gubernaut/core` and `gubernaut-sdk`: the two known
+faults listed for 1.0.x in the JavaScript controller, and the proxy's help text. The controller,
+the wasm it embeds and every decision on three finite floats in range are unchanged: the parity
+corpus and the soak test pass as before. The Rust crate's code does not change; its version and
+docs do.
+
+### Changed
+
+- Every package page and README says what the stop is: a request repeated word for word is
+  stopped at its fourth try, tries 1 to 3 are sent and billed, and Tiller governs only the chat
+  completions route (the Responses API gets a 403). "Stuck in a loop", "hard-stops a runaway loop"
+  and "any OpenAI-compatible client" are gone. `gubernaut-sdk`'s PyPI description follows.
+- `gcc-core` moves from 1.0.1 to 1.0.3 and forwards to `gubernaut-core` 1.0.3. It is still a
+  re-export shim with no code of its own.
+
+### Fixed
+
+- `tick()` refuses every value that is not a number with `GubernautBoundaryError` and does not
+  advance state. Before, `null`, `""`, `true`, `false`, numeric text, one-element arrays, dates
+  and objects with a numeric `valueOf` were read as numbers in range. `tick()` now refuses exactly
+  what `Governor.accepts()` rejects.
+- `tick()` reads each field once, so a getter or a `Proxy` cannot pass the check with a number and
+  then hand the controller something else.
+- `Governor.create(initial)` throws `GubernautError` unless `initial` holds four finite numbers.
+  Before, it accepted `NaN`, infinities, text, `null`, missing fields and `null` as the whole
+  argument. A state taken from a running governor, including one inside a recovery window, still
+  resumes the run exactly.
+- `GubernautBoundaryError`'s message no longer throws on a value that cannot be printed, such as a
+  `Symbol`.
+- `gubernaut-proxy --help` prints `gubernaut-proxy`, the name that was typed; it printed
+  `gcc-proxy`. `gcc-proxy` and `python -m gcc_proxy` each print their own name. The help says the
+  proxy governs chat completions calls, that `/v1/models` and `/v1/embeddings` pass ungoverned,
+  and that other `/v1` routes are blocked unless `--allow-ungoverned-routes` is set.
+
 ## Repository, 2026-11-28 (no package changes)
 
 ### Added
@@ -25,7 +64,7 @@ the next one, never by rewriting a published artifact.
 
 - `docs/SITE_LANE_REPLY_2026-08-08.md`, an internal note between two parts of the project.
 
-## [1.0.2] - unreleased, prepared 2026-09-18
+## [1.0.2] - prepared 2026-09-18, never published; these changes ship in 1.0.3
 
 **Documentation and metadata only.** The source lines that changed are the version
 string in `gcc_proxy/__init__.py` and doc comments in `@gubernaut/core` (below), and nothing
