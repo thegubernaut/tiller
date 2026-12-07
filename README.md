@@ -7,7 +7,7 @@
 
 <h1 align="center">Gubernaut Tiller</h1>
 
-<p align="center"><b>Gubernaut Tiller stops your AI agent from getting stuck in an expensive loop.</b></p>
+<p align="center"><b>When your AI agent sends the same request again word for word, Gubernaut Tiller stops it at the fourth try.</b></p>
 
 <p align="center">
   <a href="https://pypi.org/project/gubernaut-sdk/"><img alt="PyPI" src="https://img.shields.io/pypi/v/gubernaut-sdk?label=gubernaut-sdk&color=14307A"></a>
@@ -15,11 +15,13 @@
 </p>
 
 <p align="center">
-  <img src=".github/assets/stop-demo.gif" width="820" alt="A terminal runs the demo. With nothing watching, 25 tries of the same request are all billed. With Gubernaut, 3 are billed and the 4th is stopped; tries 4 to 25 never reach the model.">
+  <img src=".github/assets/stop-demo.gif" width="820" alt="A terminal runs the no-key demo against a stand-in model. With nothing watching, all 25 tries of the same request reach the model. Through Tiller, 3 reach it and the 4th is stopped; tries 4 to 25 never reach the model.">
 </p>
 
 It installs as the Python package `gubernaut-sdk`, and it is language-neutral: any program that
-speaks the OpenAI API can point at it, whatever it is written in. This repository is a full copy of the
+calls the OpenAI chat completions route (`/v1/chat/completions`) can point at it, whatever it is
+written in. That is the only route it governs: a call to the newer Responses API gets a 403 and is
+never forwarded ungoverned. This repository is a full copy of the
 Gubernaut project's code, with this page written to explain Tiller in plain language. The
 original, main copy of this project lives at
 [github.com/thegubernaut/gubernaut](https://github.com/thegubernaut/gubernaut).
@@ -41,8 +43,8 @@ try costs you money, because you pay for every message sent to the AI model. If 
 watching, this can burn through a lot of money very fast, before a person even notices.
 
 Tiller sits between your code and the AI model and checks every request before it goes
-out. If it sees the agent starting to spiral, it steps in and stops the loop. The
-turns before the stop are sent and paid for; the stopped call is never sent.
+out. If the agent sends the same request again word for word, it stops the loop at the fourth
+try. Tries 1 to 3 are sent and paid for; the stopped call is never sent.
 
 ## How does it work, in plain words?
 
@@ -69,7 +71,7 @@ Based on those three numbers, Tiller decides one of three things:
 | --- | --- |
 | Everything is fine | Nothing changes. Your message goes through as normal. |
 | Things are getting worse | Tiller adds a gentle nudge, asking the AI to calm down. |
-| The agent is stuck in a loop | Tiller stops the call completely, before it is ever sent to the AI model. This is called a **hard stop**. |
+| The agent keeps repeating itself | Tiller adds an instruction to break the loop. If the repeat persists, it stops the call completely, before it is ever sent to the AI model. This is called a **hard stop**. |
 
 On the verbatim-loop test, where the agent repeats the same request, the hard stop landed at
 turn 4 in every run: turns 1 to 3 were sent and paid for, and the fourth never left the

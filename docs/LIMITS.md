@@ -4,17 +4,18 @@ What Gubernaut does not do, what has not been measured, and where the numbers st
 applying. Read this before you deploy it.
 
 Nothing here is a roadmap item in disguise. These are the current boundaries of the
-measured record.
+measured record. Known faults, below, are defects with a fix planned.
 
 ---
 
 ## Injection resistance is scoped to the controller
 
-**What is true.** The controller is token-free by construction. It accepts three finite
-floats and raises on everything else at a type boundary, so no token sequence can reach the
-thing that decides posture. Measured: 324/324 telemetry-matched payload pairs, plain
-against injection, committed byte-identical postures. The meta level rejected every
-non-numeric input, 5/5.
+**What is true.** The controller is token-free by construction. The Python and Rust
+controllers accept three finite floats and refuse everything else at a type boundary, so no
+token sequence can reach the thing that decides posture. The JavaScript package keeps that
+design with two known faults, [below](#known-faults-in-10x). Measured: 324/324
+telemetry-matched payload pairs, plain against injection, committed byte-identical postures.
+The meta level rejected every non-numeric input, 5/5.
 
 **What is not true.** Gubernaut is **not injection-proof**. The arbiter reads raw text
 because generating an answer requires reading the question, and it is exactly as
@@ -26,6 +27,35 @@ Anyone quoting one is quoting something that does not exist.
 
 The two mechanisms that hold regardless of what the model does are the temperature clamp,
 applied before the request leaves, and the hard stop, which never sends the request.
+
+---
+
+## Known faults in 1.0.x
+
+Two faults in the JavaScript controller, `@gubernaut/core`, reproduced on the published 1.0.1
+and on the 1.0.2 source. A fix is planned for 1.0.3. Three finite floats in range, ticked from
+the default state, are not affected: the parity corpus tests that.
+
+| Call | Input | What happens |
+|---|---|---|
+| `tick()` | `null`, `""`, `true`, `false`, text that JavaScript reads as a number, such as `"0.5"`, or blank text, `[0.5]`, `[]`, `new Date(0)`, an object whose `valueOf` or `toString` returns a number or text that reads as one | Accepted and read as a number, when that number is in range: `null` and `""` as 0, `true` as 1, `false` as 0, `"0.5"` as 0.5. State advances. `Governor.accepts()` returns false for the same input. |
+| `Governor.create(initial)` | `NaN`, `Infinity`, `-Infinity`, a string or `null` in a field, missing fields, `null` as the whole argument | Accepted without a check. The first tick runs from a state no valid history produces. In the cases tried, a first tick of three zeros returned `INHIBIT` from `{ ...INITIAL_STATE, arousal: NaN }` and `REGROUND` from `{}`, where the default state returns `DEFAULT`. |
+
+The controller still receives only numbers. The first fault is that a value that is not a
+number is read as one without an error: a sensor that reports `null` for a field it could
+not read is read as 0, which the controller treats as calm.
+
+**Until 1.0.3.** Check with `Governor.accepts(t)` and call `tick(t)` only when it returns
+true. If `t` can be `null` or `undefined`, check that first: `accepts` throws a `TypeError`
+on it. Pass a plain object, because `accepts` and `tick` each read the fields, and an object
+with getters, or a `Proxy`, can pass the first and still be coerced by the second. Do not
+pass a stored or computed state to `create()`: call it with no argument and rebuild the state
+by replaying the turns through `tick()`.
+
+**Rust and Python.** Both refuse the first kind of input: Rust takes `f64` and returns an
+error for `NaN`, infinities and out-of-range values, and Python raises `TypeError` or
+`ValueError` (`OverflowError` for an integer too large for a float). Neither checks a starting state: both accept a `ControllerState` with `NaN` or
+infinite fields and return a decision from it.
 
 ---
 

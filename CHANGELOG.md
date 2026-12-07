@@ -27,8 +27,9 @@ the next one, never by rewriting a published artifact.
 
 ## [1.0.2] - unreleased, prepared 2026-09-18
 
-**Documentation and metadata only.** The one source line that changed is the version
-string in `gcc_proxy/__init__.py`, and nothing you install behaves differently. Four
+**Documentation and metadata only.** The source lines that changed are the version
+string in `gcc_proxy/__init__.py` and doc comments in `@gubernaut/core` (below), and nothing
+you install behaves differently. Four
 packages move to 1.0.2 so their registry pages carry the two product names, split by how
 they run. `gcc-core` stays at 1.0.1: its deprecation notice already points to
 `gubernaut-core`, and nothing on its page changes.
@@ -54,6 +55,16 @@ they run. `gcc-core` stays at 1.0.1: its deprecation notice already points to
   every prose install command already is (`docs/INSTALL_COMMAND_POLICY.md`).
 - `@gubernaut/plugin-gcc`'s lockfile recorded its own version as `0.1.0` through the 1.0.0
   and 1.0.1 releases. It now matches the manifest.
+- **A sentence in `@gubernaut/core`'s README was false, and is corrected.** It said the controller
+  "accepts three finite floats in range and refuses everything else". In the JavaScript package
+  it does not. `tick()` reads `null`, `true`, `"0.5"` and `[0.5]` as numbers instead of refusing
+  them, and `Governor.create(initial)` does not check `initial`. Both are listed under "Known
+  faults in 1.0.x" in that README and in `docs/LIMITS.md`, with the way around them. The
+  controller's behaviour is unchanged, and a fix is planned for 1.0.3. The doc comments on
+  `Governor.tick`, `Governor.accepts` and `GubernautBoundaryError`, which ship in the type
+  declarations and show as editor hover text, made the same claim and are corrected too. With
+  comments removed, the built `dist/index.js` and `dist/index.cjs` are identical to 1.0.1's,
+  and the embedded wasm is the same binary.
 
 **The controller did not change.** No crate source was touched. The wasm drift check could
 not be run on the machine that prepared this release (no `wasm32` target there), so it is
