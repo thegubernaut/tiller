@@ -102,6 +102,9 @@ it does.
 - Tiller is not a content filter and does not judge what your AI says. It reads the
   messages your code sends only to work out the three numbers above, on your machine, and
   the deciding part sees only those numbers.
+- Tiller remembers nothing between calls. It reads the conversation each call carries, so a
+  program that sends only its latest message, with no history, is never stopped. Stock ElizaOS,
+  through the plugin, works that way.
 - Tiller cannot promise it will catch every possible bad situation. What it catches and what
   it misses are both published, in [`docs/LIMITS.md`](docs/LIMITS.md).
 - Tiller is not a mind and does not think or feel anything. It is a simple, predictable set
